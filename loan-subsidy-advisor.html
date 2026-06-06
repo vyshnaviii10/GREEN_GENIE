@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Loan & Subsidy Advisor</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #e9f7e9;
+    }
+
+    header {
+      background: #2E7D32;
+      color: white;
+      padding: 18px 25px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    h2, h3 {
+      color: #2E7D32;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .scheme-box {
+      background: #f9fff9;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 6px solid #43A047;
+      transition: 0.3s;
+      border: 1px solid #cceccc;
+    }
+
+    .scheme-box:hover {
+      background: #e3ffe3;
+      transform: translateY(-4px);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .btn {
+      background: #2E7D32;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      background: #256628;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #9ccc9c;
+      margin: 6px 0 12px 0;
+      background: #fafffa;
+    }
+
+    #eligibilityResult, #loanResults {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<header>🌿 Loan & Subsidy Advisor</header>
+
+<div class="container">
+
+<!-- ---------------------------------------------
+     GOVERNMENT SCHEMES
+------------------------------------------------- -->
+<div class="card">
+  <h3>Available Government Schemes</h3>
+  <p>Click any scheme to open the official website.</p>
+
+  <div class="grid">
+
+    <!-- 10 Government Schemes -->
+    <div class="scheme-box">
+      <h4>PMFBY – Fasal Bima Yojana</h4>
+      <p>Crop insurance against yield loss.</p>
+      <a href="https://pmfby.gov.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>PM-KISAN Scheme</h4>
+      <p>₹6000 yearly income support.</p>
+      <a href="https://pmkisan.gov.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>e-NAM</h4>
+      <p>Online National Agriculture Market.</p>
+      <a href="https://enam.gov.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>Soil Health Card Scheme</h4>
+      <p>Soil test & fertilizer recommendations.</p>
+      <a href="https://soilhealth.dac.gov.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>PM Agriculture Infrastructure Fund</h4>
+      <p>Loan interest subsidy for agri infrastructure.</p>
+      <a href="https://agriinfra.dac.gov.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>NABARD – KCC Loan</h4>
+      <p>Low-interest loans for farmers.</p>
+      <a href="https://nabard.org" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>Micro Irrigation Subsidy</h4>
+      <p>Drip & Sprinkler subsidy.</p>
+      <a href="https://pmksy.gov.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>PM-KUSUM</h4>
+      <p>Solar pumps & solarization subsidy.</p>
+      <a href="https://mnre.gov.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>RKVY – Rashtriya Krishi Vikas Yojana</h4>
+      <p>Support for modern farming techniques.</p>
+      <a href="https://rkvy.nic.in" target="_blank">Official Link</a>
+    </div>
+
+    <div class="scheme-box">
+      <h4>National Beekeeping & Honey Mission</h4>
+      <p>Support for honey & bee farming.</p>
+      <a href="https://nbb.gov.in" target="_blank">Official Link</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ---------------------------------------------
+     SUBSIDY ELIGIBILITY CHECKER
+------------------------------------------------- -->
+<div class="card">
+  <h3>Subsidy Eligibility Checker</h3>
+
+  <label>State:</label>
+  <input type="text" id="state" placeholder="e.g., Telangana">
+
+  <label>Main Crop:</label>
+  <input type="text" id="crop" placeholder="e.g., Paddy">
+
+  <label>Farmer Category:</label>
+  <select id="category">
+    <option value="marginal">Marginal Farmer</option>
+    <option value="small">Small Farmer</option>
+    <option value="large">Large Farmer</option>
+  </select>
+
+  <label>Land Area (acres):</label>
+  <input type="number" id="land" min="0" step="0.1" value="1">
+
+  <button class="btn" onclick="checkEligibility()">Check Eligibility</button>
+
+  <div id="eligibilityResult"></div>
+</div>
+
+<!-- ---------------------------------------------
+     LOAN RECOMMENDATIONS
+------------------------------------------------- -->
+<div class="card">
+  <h3>Loan Recommendations</h3>
+
+  <label>Desired Loan Amount (₹):</label>
+  <input type="range" id="loanAmount" min="10000" max="500000" step="5000" value="50000" oninput="updateLoanValue()">
+  <p>₹ <span id="loanValue">50000</span></p>
+
+  <label>Tenure (Years):</label>
+  <input type="number" id="tenure" min="1" max="10" value="2">
+
+  <button class="btn" onclick="showLoanRecommendations()">Show Recommendations</button>
+
+  <div id="loanResults"></div>
+</div>
+
+</div>
+
+<script>
+  function updateLoanValue() {
+    document.getElementById("loanValue").innerText =
+      document.getElementById("loanAmount").value;
+  }
+
+  function checkEligibility() {
+    const state = document.getElementById("state").value;
+    const crop = document.getElementById("crop").value.toLowerCase();
+    const category = document.getElementById("category").value;
+    const land = Number(document.getElementById("land").value);
+    const result = document.getElementById("eligibilityResult");
+
+    let errors = [];
+    if (!state) errors.push("Please enter your state.");
+    if (!crop) errors.push("Please enter your crop.");
+
+    if (errors.length) {
+      result.innerHTML = "<p style='color:red'>" + errors.join("<br>") + "</p>";
+      return;
+    }
+
+    const supportedCrops = ["paddy", "wheat", "cotton", "sugarcane"];
+    const cropSupported = supportedCrops.includes(crop);
+
+    let eligible = false;
+
+    if (category === "marginal" || (category === "small" && land <= 2)) eligible = true;
+    if (cropSupported) eligible = true;
+
+    if (eligible) {
+      result.innerHTML = `<p style='color:green'><b>You are likely eligible for subsidies.</b></p>`;
+    } else {
+      result.innerHTML = `<p style='color:red'><b>Not eligible / unclear.</b></p>`;
+    }
+  }
+
+  function showLoanRecommendations() {
+    const loan = Number(document.getElementById("loanAmount").value);
+    const years = Number(document.getElementById("tenure").value);
+
+    const banks = [
+      { name: "State Bank of India", rate: 7.5, link: "https://sbi.co.in" },
+      { name: "Punjab National Bank", rate: 8.0, link: "https://pnbindia.in" },
+      { name: "NABARD Supported Banks", rate: 6.5, link: "https://nabard.org" }
+    ];
+
+    let html = "";
+
+    banks.forEach(bank => {
+      const r = bank.rate / 100 / 12;
+      const n = years * 12;
+      const emi = (loan * r * Math.pow(1+r, n)) / (Math.pow(1+r, n) - 1);
+      const total = Math.round(emi * n);
+
+      html += `
+        <div style="padding:15px;background:#f4fff4;border-radius:8px;margin-bottom:12px;border-left:5px solid #2E7D32;">
+          <b>${bank.name}</b><br>
+          Interest: <b>${bank.rate}%</b><br>
+          EMI: ₹${Math.round(emi)} / month<br>
+          Total Payable: ₹${total}<br>
+          <a href="${bank.link}" target="_blank">Visit Official Site</a>
+        </div>
+      `;
+    });
+
+    document.getElementById("loanResults").innerHTML = html;
+  }
+</script>
+
+</body>
+</html>

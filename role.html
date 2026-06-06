@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Select Your Role | GreenGenie</title>
+  <link rel="stylesheet" href="role.css">
+
+  <style>
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, #e7fbe9 0%, #d5f5d8 50%, #c2edc9 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      text-align: center;
+      width: 90%;
+      max-width: 900px;
+      backdrop-filter: blur(8px);
+      padding: 40px 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 8px 20px rgba(0, 100, 0, 0.1);
+    }
+
+    .title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #0d5c22;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #2d6a39;
+      margin-bottom: 30px;
+    }
+
+    .roles {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .role-card {
+      background: white;
+      width: 260px;
+      padding: 25px;
+      border-radius: 18px;
+      text-decoration: none;
+      color: black;
+      box-shadow: 0 6px 15px rgba(0, 100, 0, 0.12);
+      transition: 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .role-card:hover {
+      transform: translateY(-7px);
+      border-color: #33a36d;
+      box-shadow: 0 10px 20px rgba(0, 120, 60, 0.2);
+      background: linear-gradient(135deg, #ffffff, #f1fff4);
+    }
+
+    .icon {
+      width: 80px;
+      margin-bottom: 15px;
+      filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+    }
+
+    .role-card h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #0b4a1f;
+      margin-bottom: 10px;
+    }
+
+    .role-card p {
+      font-size: 14px;
+      color: #2f5f37;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1 class="title" id="title">Choose Your Role</h1>
+    <p class="subtitle" id="subtitle">Select how you want to use GreenGenie</p>
+
+    <div class="roles">
+
+      <!-- Farmer -->
+      <a href="farmer-auth.html" class="role-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/4326/4326930.png" class="icon" />
+        <h2 id="farmer-title">Farmer</h2>
+        <p id="farmer-desc">Access smart crop insights, soil health data, irrigation tools, and AI support</p>
+      </a>
+
+      <!-- Technician -->
+      <a href="technician-login.html" class="role-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png" class="icon" />
+        <h2 id="tech-title">Technician</h2>
+        <p id="tech-desc">Monitor devices, diagnose issues, manage tasks, and assist farmers</p>
+      </a>
+
+    </div>
+  </div>
+
+<script src="lang.js"></script>
+
+<script>
+  const translations = {
+    en: {
+      title: "Choose Your Role",
+      subtitle: "Select how you want to use GreenGenie",
+      farmerTitle: "Farmer",
+      farmerDesc: "Access smart crop insights, soil health data, irrigation tools, and AI support",
+      techTitle: "Technician",
+      techDesc: "Monitor devices, diagnose issues, manage tasks, and assist farmers"
+    },
+
+    hi: {
+      title: "अपनी भूमिका चुनें",
+      subtitle: "आप GreenGenie का उपयोग कैसे करना चाहते हैं?",
+      farmerTitle: "किसान",
+      farmerDesc: "स्मार्ट फसल जानकारी, मिट्टी स्वास्थ्य डेटा, सिंचाई उपकरण और AI सहायता प्राप्त करें",
+      techTitle: "तकनीशियन",
+      techDesc: "डिवाइस मॉनिटर करें, समस्याएँ पहचानें, कार्य प्रबंधित करें और किसानों की सहायता करें"
+    },
+
+    te: {
+      title: "మీ పాత్రను ఎంచుకోండి",
+      subtitle: "మీరు GreenGenie ను ఎలా ఉపయోగించాలనుకుంటున్నారు?",
+      farmerTitle: "రైతు",
+      farmerDesc: "స్మార్ట్ పంట సమాచారం, నేల ఆరోగ్య డేటా, నీటి పారుదల సాధనాలు మరియు AI సహాయం పొందండి",
+      techTitle: "టెక్నీషియన్",
+      techDesc: "పరికరాలను పర్యవేక్షించండి, సమస్యలను గుర్తించండి, పనులను నిర్వహించండి మరియు రైతులకు సహాయం చేయండి"
+    }
+  };
+
+  const currentLang = translations[lang] ? lang : "en";
+
+  document.getElementById("title").innerText = translations[currentLang].title;
+  document.getElementById("subtitle").innerText = translations[currentLang].subtitle;
+  document.getElementById("farmer-title").innerText = translations[currentLang].farmerTitle;
+  document.getElementById("farmer-desc").innerText = translations[currentLang].farmerDesc;
+  document.getElementById("tech-title").innerText = translations[currentLang].techTitle;
+  document.getElementById("tech-desc").innerText = translations[currentLang].techDesc;
+</script>
+
+</body>
+</html>

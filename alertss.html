@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Farm Alert & Monitoring Dashboard">
+  <title>Farm Alerts Dashboard - GreenGenie</title>
+  
+  <!-- Preload fonts for better performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+<style>
+/* ───────────────── RESET ───────────────── */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  overflow:hidden;
+  background:linear-gradient(135deg, #081208 0%, #0a0f0a 50%, #0a140a 100%);
+  color:white;
+  position:relative;
+}
+
+/* Animated background gradient overlay */
+body::before{
+  content:'';
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:radial-gradient(circle at 20% 50%, rgba(34,197,94,0.03) 0%, transparent 50%),
+             radial-gradient(circle at 80% 80%, rgba(239,68,68,0.02) 0%, transparent 50%);
+  pointer-events:none;
+  z-index:0;
+  animation:gradientShift 8s ease-in-out infinite;
+}
+
+@keyframes gradientShift{
+  0%,100%{
+    opacity:1;
+  }
+  50%{
+    opacity:0.7;
+  }
+}
+
+/* ───────────────── ALERT STRIP ───────────────── */
+
+#alertStrip{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:58px;
+  background:linear-gradient(90deg,#7f1d1d,#dc2626,#7f1d1d);
+  display:flex;
+  align-items:center;
+  z-index:100;
+  overflow:hidden;
+  transform:translateY(-100%);
+  transition:0.55s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:
+    0 10px 40px rgba(255,0,0,0.18),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  border-bottom:2px solid rgba(255,255,255,0.08);
+}
+
+#alertStrip.show{
+  transform:translateY(0);
+}
+
+#stripLabel{
+  height:100%;
+  display:flex;
+  align-items:center;
+  padding:0 26px;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:2px;
+  color:#ffe2e2;
+  background:rgba(0,0,0,0.22);
+  border-right:2px solid rgba(255,255,255,0.12);
+  text-transform:uppercase;
+}
+
+.ticker-wrap{
+  flex:1;
+  overflow:hidden;
+}
+
+.ticker-inner{
+  display:inline-block;
+  white-space:nowrap;
+  padding-left:80px;
+  font-size:16px;
+  font-weight:600;
+  color:white;
+  animation:scroll 18s linear infinite;
+}
+
+@keyframes scroll{
+  from{transform:translateX(0);}
+  to{transform:translateX(-50%);}
+}
+
+/* ───────────────── TOP BAR ───────────────── */
+
+#topBar{
+  position:fixed;
+  top:24px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:60;
+
+  display:flex;
+  align-items:center;
+  gap:14px;
+
+  padding:14px 28px;
+
+  border-radius:999px;
+
+  background:rgba(0,0,0,0.38);
+  backdrop-filter:blur(22px) saturate(1.8);
+
+  border:1px solid rgba(255,255,255,0.15);
+
+  box-shadow:
+    0 8px 40px rgba(0,0,0,0.28),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 0 40px rgba(34,197,94,0.05);
+
+  transition:0.5s;
+}
+
+#topBar:hover{
+  border-color:rgba(255,255,255,0.2);
+  background:rgba(0,0,0,0.42);
+}
+
+#topBar.strip-open{
+  top:78px;
+}
+
+.brand{
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:2px;
+  color:#9cf7b1;
+  text-transform:uppercase;
+}
+
+.bar-divider{
+  width:1px;
+  height:20px;
+  background:rgba(255,255,255,0.15);
+  opacity:0.6;
+}
+
+#badgeText{
+  font-size:15px;
+  font-weight:600;
+  color:white;
+  letter-spacing:0.5px;
+}
+
+/* ───────────────── STATUS DOT ───────────────── */
+
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+}
+
+.dot.green{
+  background:#22c55e;
+  animation:breathe 2.4s infinite;
+  box-shadow:0 0 12px rgba(34,197,94,0.6);
+}
+
+.dot.red{
+  background:#ef4444;
+  animation:blink 0.8s infinite;
+  box-shadow:0 0 12px rgba(239,68,68,0.6);
+}
+
+@keyframes breathe{
+  0%,100%{
+    box-shadow:0 0 0 0 rgba(34,197,94,0.5), 0 0 12px rgba(34,197,94,0.6);
+    opacity:1;
+  }
+  50%{
+    box-shadow:0 0 0 12px rgba(34,197,94,0), 0 0 12px rgba(34,197,94,0.6);
+    opacity:0.9;
+  }
+}
+
+@keyframes blink{
+  0%,100%{
+    opacity:1;
+    box-shadow:0 0 0 0 rgba(239,68,68,0.6), 0 0 12px rgba(239,68,68,0.6);
+  }
+  50%{
+    opacity:0.4;
+    box-shadow:0 0 0 12px rgba(239,68,68,0), 0 0 12px rgba(239,68,68,0.6);
+  }
+}
+
+/* ───────────────── SENSOR ROW ───────────────── */
+
+#sensorRow{
+  position:fixed;
+  top:102px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:12px;
+  z-index:50;
+  transition:0.5s;
+}
+
+#sensorRow.strip-open{
+  top:148px;
+}
+
+.sensor-pill{
+  display:flex;
+  align-items:center;
+  gap:8px;
+
+  padding:10px 18px;
+
+  border-radius:999px;
+
+  background:rgba(0,0,0,0.4);
+  border:1.5px solid rgba(255,255,255,0.12);
+
+  backdrop-filter:blur(18px) saturate(1.5);
+
+  font-size:14px;
+  font-weight:600;
+  color:rgba(255,255,255,0.75);
+
+  transition:0.35s cubic-bezier(0.34,1.56,0.64,1);
+  
+  cursor:pointer;
+}
+
+.sensor-pill:hover{
+  transform:translateY(-3px) scale(1.05);
+  border-color:rgba(255,255,255,0.25);
+  background:rgba(0,0,0,0.35);
+  box-shadow:0 8px 24px rgba(0,0,0,0.2);
+}
+
+.sensor-pill.ok:hover{
+  border-color:rgba(34,197,94,0.4);
+}
+
+.sdot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  transition:0.3s;
+}
+
+.ok .sdot{
+  background:#4ade80;
+  box-shadow:0 0 8px rgba(74,222,128,0.5);
+}
+
+.fault .sdot{
+  background:#f87171;
+  animation:blink 0.8s infinite;
+  box-shadow:0 0 8px rgba(248,113,113,0.5);
+}
+
+.sensor-pill.fault{
+  color:#fecaca;
+  border-color:rgba(239,68,68,0.5);
+}
+
+/* ───────────────── MAIN CARD ───────────────── */
+
+#centerCard{
+  position:fixed;
+  left:50%;
+  bottom:26%;
+
+  transform:translateX(-50%) translateY(20px);
+
+  width:min(620px,90vw);
+
+  padding:46px;
+
+  border-radius:34px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(15,25,15,0.82),
+      rgba(6,12,6,0.76)
+    );
+
+  border:1.5px solid rgba(255,255,255,0.12);
+
+  backdrop-filter:blur(26px) saturate(1.8);
+
+  text-align:center;
+
+  opacity:0;
+
+  z-index:50;
+
+  transition:
+    opacity 0.7s cubic-bezier(0.34,1.56,0.64,1),
+    transform 0.7s cubic-bezier(0.34,1.56,0.64,1),
+    border-color 0.35s ease,
+    box-shadow 0.4s ease;
+
+  box-shadow:
+    0 20px 80px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 0 80px rgba(34,197,94,0.02);
+}
+
+#centerCard:hover{
+  border-color:rgba(255,255,255,0.18);
+  box-shadow:
+    0 30px 100px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 0 0 100px rgba(34,197,94,0.04);
+}
+
+#centerCard.visible{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+#centerCard.alert-mode{
+  border-color:rgba(239,68,68,0.55);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(25,15,15,0.82),
+      rgba(12,6,6,0.76)
+    );
+  box-shadow:
+    0 20px 80px rgba(239,68,68,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 0 80px rgba(239,68,68,0.03);
+}
+
+.card-eyebrow{
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.45);
+  margin-bottom:18px;
+  opacity:0.8;
+}
+
+#statusIcon{
+  font-size:72px;
+  margin-bottom:18px;
+  display:block;
+  animation:iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse{
+  0%,100%{
+    transform:scale(1);
+    opacity:1;
+  }
+  50%{
+    transform:scale(1.08);
+    opacity:0.85;
+  }
+}
+
+#mainMsg{
+  font-size:38px;
+  font-weight:800;
+  line-height:1.25;
+  color:white;
+  margin-bottom:18px;
+  letter-spacing:-0.5px;
+}
+
+.card-rule{
+  width:58px;
+  height:2px;
+  border-radius:10px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  margin:20px auto;
+}
+
+#subMsg{
+  font-size:18px;
+  line-height:1.7;
+  color:rgba(255,255,255,0.6);
+  letter-spacing:0.3px;
+}
+
+/* ───────────────── STATS ROW ───────────────── */
+
+#statsRow{
+  position:fixed;
+  bottom:11%;
+  left:50%;
+  transform:translateX(-50%);
+
+  display:flex;
+  gap:18px;
+
+  z-index:50;
+
+  opacity:0;
+  transition:opacity 0.8s ease;
+}
+
+#statsRow.visible{
+  opacity:1;
+}
+
+.stat-card{
+  min-width:130px;
+
+  padding:22px 26px;
+
+  border-radius:24px;
+
+  background:rgba(0,0,0,0.42);
+
+  backdrop-filter:blur(18px) saturate(1.6);
+
+  border:1.5px solid rgba(255,255,255,0.1);
+
+  text-align:center;
+
+  box-shadow:
+    0 10px 35px rgba(0,0,0,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+    
+  transition:0.3s cubic-bezier(0.34,1.56,0.64,1);
+  
+  cursor:pointer;
+}
+
+.stat-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(255,255,255,0.2);
+  background:rgba(0,0,0,0.35);
+  box-shadow:
+    0 16px 50px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.stat-label{
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.45);
+  margin-bottom:10px;
+  font-weight:600;
+}
+
+.stat-value{
+  font-size:34px;
+  font-weight:800;
+  color:white;
+  letter-spacing:-0.5px;
+}
+
+.stat-unit{
+  margin-top:6px;
+  font-size:13px;
+  color:rgba(255,255,255,0.5);
+}
+
+/* ───────────────── FOOTER BADGES ───────────────── */
+
+#timestamp,
+#weatherBadge{
+  position:fixed;
+  bottom:20px;
+
+  padding:10px 18px;
+
+  border-radius:999px;
+
+  background:rgba(0,0,0,0.42);
+
+  backdrop-filter:blur(14px) saturate(1.6);
+
+  border:1.5px solid rgba(255,255,255,0.1);
+
+  font-size:13px;
+
+  color:rgba(255,255,255,0.65);
+
+  z-index:50;
+  
+  transition:0.3s;
+  
+  cursor:pointer;
+}
+
+#timestamp:hover,
+#weatherBadge:hover{
+  border-color:rgba(255,255,255,0.2);
+  background:rgba(0,0,0,0.35);
+  transform:translateY(-2px);
+}
+
+#timestamp{
+  right:20px;
+}
+
+#weatherBadge{
+  left:20px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+/* ───────────────── MOBILE ───────────────── */
+
+@media (max-width:768px){
+
+  #centerCard{
+    width:92vw;
+    padding:34px 24px;
+    bottom:22%;
+  }
+
+  #mainMsg{
+    font-size:28px;
+  }
+
+  #subMsg{
+    font-size:16px;
+  }
+
+  #statsRow{
+    flex-wrap:wrap;
+    justify-content:center;
+    width:92vw;
+    bottom:8%;
+  }
+
+  .stat-card{
+    min-width:110px;
+    padding:18px 22px;
+  }
+
+  .stat-value{
+    font-size:28px;
+  }
+
+  #sensorRow{
+    flex-wrap:wrap;
+    width:92vw;
+    justify-content:center;
+    gap:10px;
+  }
+  
+  .sensor-pill{
+    padding:8px 14px;
+    font-size:13px;
+  }
+  
+  #topBar{
+    padding:12px 20px;
+    gap:10px;
+  }
+  
+  .brand{
+    font-size:15px;
+  }
+  
+  #badgeText{
+    font-size:13px;
+  }
+  
+  #statusIcon{
+    font-size:56px;
+  }
+}
+
+@media (max-width:480px){
+  
+  #centerCard{
+    width:90vw;
+    padding:28px 18px;
+    bottom:18%;
+  }
+  
+  #mainMsg{
+    font-size:24px;
+  }
+  
+  #subMsg{
+    font-size:14px;
+  }
+  
+  .stat-card{
+    min-width:100px;
+    padding:16px 18px;
+  }
+  
+  .stat-value{
+    font-size:24px;
+  }
+  
+  #statusIcon{
+    font-size:48px;
+    margin-bottom:12px;
+  }
+  
+  .card-rule{
+    width:48px;
+  }
+}
+  </style>
+</head>
+<body>
+  <!-- Alert Notification Strip -->
+  <div id="alertStrip" role="alert" aria-live="polite">
+    <div id="stripLabel">⚠ ALERT</div>
+    <div class="ticker-wrap">
+      <div class="ticker-inner">
+        Severe weather detected → Increase irrigation immediately → High humidity levels alert → System status monitoring active →
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Status Bar -->
+  <div id="topBar" role="status">
+    <span class="brand">GreenGenie</span>
+    <div class="bar-divider"></div>
+    <span class="dot green"></span>
+    <span id="badgeText">LIVE MONITORING</span>
+  </div>
+
+  <!-- Sensor Status Pills -->
+  <div id="sensorRow" role="region" aria-label="Sensor Status">
+    <div class="sensor-pill ok" tabindex="0">
+      <span class="sdot"></span>
+      <span>Temperature OK</span>
+    </div>
+    <div class="sensor-pill ok" tabindex="0">
+      <span class="sdot"></span>
+      <span>Humidity OK</span>
+    </div>
+    <div class="sensor-pill fault" tabindex="0">
+      <span class="sdot"></span>
+      <span>Soil Moisture Alert</span>
+    </div>
+    <div class="sensor-pill ok" tabindex="0">
+      <span class="sdot"></span>
+      <span>pH Level OK</span>
+    </div>
+  </div>
+
+  <!-- Main Alert Card -->
+  <div id="centerCard" role="main" aria-labelledby="mainMsg">
+    <div class="card-eyebrow">Critical Alert</div>
+    <span id="statusIcon">⚠️</span>
+    <h1 id="mainMsg">Irrigation Required</h1>
+    <div class="card-rule"></div>
+    <p id="subMsg">Soil moisture levels have dropped below optimal range. Activate irrigation system immediately to prevent crop stress and yield loss.</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div id="statsRow" role="region" aria-label="Key Metrics">
+    <div class="stat-card" tabindex="0">
+      <div class="stat-label">Moisture</div>
+      <div class="stat-value">32%</div>
+      <div class="stat-unit">Low</div>
+    </div>
+    <div class="stat-card" tabindex="0">
+      <div class="stat-label">Temperature</div>
+      <div class="stat-value">28°C</div>
+      <div class="stat-unit">Optimal</div>
+    </div>
+    <div class="stat-card" tabindex="0">
+      <div class="stat-label">Humidity</div>
+      <div class="stat-value">65%</div>
+      <div class="stat-unit">Good</div>
+    </div>
+  </div>
+
+  <!-- Footer Info Badges -->
+  <div id="weatherBadge" role="status" aria-label="Weather Information">
+    <span>🌤️</span>
+    <span id="weatherInfo">Partly Cloudy</span>
+  </div>
+  <div id="timestamp" role="status" aria-label="Last Updated">Last updated: just now</div>
+
+  <!-- JavaScript for Dynamic Functionality -->
+  <script>
+    // ─────────────────────────────────────────────────────────
+    // ALERT STRIP MANAGER
+    // ─────────────────────────────────────────────────────────
+    const alertStrip = document.getElementById('alertStrip');
+    const topBar = document.getElementById('topBar');
+    const sensorRow = document.getElementById('sensorRow');
+
+    function showAlert() {
+      alertStrip.classList.add('show');
+      topBar.classList.add('strip-open');
+      sensorRow.classList.add('strip-open');
+      setTimeout(hideAlert, 8000);
+    }
+
+    function hideAlert() {
+      alertStrip.classList.remove('show');
+      topBar.classList.remove('strip-open');
+      sensorRow.classList.remove('strip-open');
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // CARD & STATS VISIBILITY
+    // ─────────────────────────────────────────────────────────
+    const centerCard = document.getElementById('centerCard');
+    const statsRow = document.getElementById('statsRow');
+
+    function showCard() {
+      centerCard.classList.add('visible');
+      statsRow.classList.add('visible');
+    }
+
+    function hideCard() {
+      centerCard.classList.remove('visible');
+      statsRow.classList.remove('visible');
+    }
+
+    function setAlertMode(isAlert) {
+      centerCard.classList.toggle('alert-mode', isAlert);
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // TIMESTAMP UPDATER
+    // ─────────────────────────────────────────────────────────
+    function updateTimestamp() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      document.getElementById('timestamp').textContent = 'Last updated: ' + timeStr;
+    }
+
+    setInterval(updateTimestamp, 1000);
+
+    // ─────────────────────────────────────────────────────────
+    // INTERACTIVE SENSOR PILLS
+    // ─────────────────────────────────────────────────────────
+    document.querySelectorAll('.sensor-pill').forEach(function(pill) {
+      pill.addEventListener('click', function() {
+        const isFault = this.classList.contains('fault');
+        const status = this.textContent.trim();
+        console.log('Sensor clicked:', status, '- Status:', isFault ? 'Fault' : 'OK');
+      });
+
+      pill.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          this.click();
+          e.preventDefault();
+        }
+      });
+    });
+
+    // ─────────────────────────────────────────────────────────
+    // INTERACTIVE STAT CARDS
+    // ─────────────────────────────────────────────────────────
+    document.querySelectorAll('.stat-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        const label = this.querySelector('.stat-label').textContent;
+        const value = this.querySelector('.stat-value').textContent;
+        console.log('Stat clicked:', label, '-', value);
+      });
+
+      card.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          this.click();
+          e.preventDefault();
+        }
+      });
+    });
+
+    // ─────────────────────────────────────────────────────────
+    // BADGES INTERACTIVITY
+    // ─────────────────────────────────────────────────────────
+    document.getElementById('weatherBadge').addEventListener('click', function() {
+      console.log('Weather badge clicked');
+    });
+
+    document.getElementById('timestamp').addEventListener('click', function() {
+      console.log('Timestamp clicked');
+    });
+
+    // ─────────────────────────────────────────────────────────
+    // INITIALIZATION
+    // ─────────────────────────────────────────────────────────
+    showCard();
+    setAlertMode(true);
+
+    // Simulate periodic alert notifications
+    setInterval(function() {
+      const shouldShow = Math.random() > 0.7;
+      if (shouldShow) {
+        showAlert();
+      }
+    }, 15000);
+
+    // ─────────────────────────────────────────────────────────
+    // KEYBOARD ACCESSIBILITY
+    // ─────────────────────────────────────────────────────────
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        hideAlert();
+      }
+    });
+
+    // ─────────────────────────────────────────────────────────
+    // RESPONSIVE ADJUSTMENTS
+    // ─────────────────────────────────────────────────────────
+    window.addEventListener('resize', function() {
+      const width = window.innerWidth;
+      const card = document.getElementById('centerCard');
+      
+      if (width < 480) {
+        card.style.bottom = '18%';
+      } else if (width < 768) {
+        card.style.bottom = '22%';
+      } else {
+        card.style.bottom = '26%';
+      }
+    });
+  </script>
+</body>
+</html>

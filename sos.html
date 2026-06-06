@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS Button</title>
+<style>
+body { font-family: Arial; text-align: center; margin-top: 100px; }
+#sos-btn { background: red; color: white; padding: 25px 60px; font-size: 30px; border: none; border-radius: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>🚨 SOS Button Demo</h1>
+<button id="sos-btn">SOS ALERT</button>
+<p id="status"></p>
+
+<script>
+document.getElementById("sos-btn").addEventListener("click", () => {
+    const status = document.getElementById("status");
+    status.innerText = "Sending SOS...";
+
+    if (!navigator.geolocation) {
+        status.innerText = "Geolocation not supported!";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        const latitude = pos.coords.latitude;
+        const longitude = pos.coords.longitude;
+
+        try {
+            const response = await fetch("http://localhost:5000/send-sos", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ latitude, longitude })
+            });
+
+            const data = await response.json();
+            status.innerText = data.message || "SOS sent!";
+        } catch (err) {
+            console.error(err);
+            status.innerText = "Failed to send SOS!";
+        }
+
+    }, () => {
+        status.innerText = "Location permission denied!";
+    });
+});
+</script>
+
+</body>
+</html>

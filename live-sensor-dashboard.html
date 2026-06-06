@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Technician Dashboard</title>
+<style>
+  body { font-family: Arial; background:#f0f4f8; margin:0; padding:20px; }
+  h1 { text-align:center; color:#2E7D32; }
+  .container { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+  .card { background:white; padding:20px; border-radius:12px; width:300px; box-shadow:0 5px 15px rgba(0,0,0,0.1); }
+  .card h2 { margin-top:0; color:#2E7D32; }
+  .sensor { font-size:20px; margin:10px 0; }
+  .status { display:flex; justify-content:space-between; padding:8px; border-radius:6px; background:#f0f0f0; margin:6px 0; }
+  .green { color:green; } .red { color:red; } .yellow { color:orange; }
+  button { width:100%; padding:10px; margin:5px 0; border:none; border-radius:8px; background:#2E7D32; color:white; cursor:pointer; font-weight:bold; }
+  button:hover { background:#1b4f20; }
+</style>
+</head>
+<body>
+<h1>Technician Dashboard</h1>
+<div class="container">
+
+  <!-- Device Health Panel -->
+  <div class="card">
+    <h2>Device Health</h2>
+    <div class="status">Pump: <span id="pumpStatus" class="green">Online</span></div>
+    <div class="status">Moisture Sensor: <span id="moistureStatus" class="green">OK</span></div>
+    <div class="status">Temperature Sensor: <span id="tempStatus" class="green">OK</span></div>
+    <div class="status">pH Sensor: <span id="phStatus" class="green">OK</span></div>
+    <div class="status">Battery: <span id="battery">100%</span></div>
+    <div class="status">Last Alert: <span id="lastAlert">None</span></div>
+  </div>
+
+  <!-- Remote Actions Panel -->
+  <div class="card">
+    <h2>Remote Actions</h2>
+    <button onclick="sendAction('restart')">Restart Device</button>
+    <button onclick="sendAction('calibrate')">Calibrate Sensors</button>
+    <button onclick="sendAction('pumpTest')">Run Pump Test</button>
+    <button onclick="sendAction('wifi')">Connect/Reset Wi-Fi</button>
+    <button onclick="sendAction('togglePump')">Auto Pump ON/OFF</button>
+    <div id="actionResult" style="margin-top:10px;font-weight:bold;"></div>
+  </div>
+
+  <!-- Alerts Panel -->
+  <div class="card">
+    <h2>Alerts</h2>
+    <div id="alerts" style="color:red; font-weight:bold;">All systems normal</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+import { getFirestore, doc, onSnapshot, getDoc, updateDoc } 
+from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+
+// Replace with your Firebase config
+const firebaseConfig = {
+  apiKey: "YOUR_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const deviceDoc = doc(db, "sensors", "device1");
+
+// Listen to live data for Device Health & Alerts
+onSnapshot(deviceDoc, (docSnap) => {
+  if(!docSnap.exists()) return;
+  const data = docSnap.data();
+
+  // Device Health
+  document.getElementById("pumpStatus").innerText = data.pumpStatus ? "Online" : "Offline";
+  document.getElementById("pumpStatus").className = data.pumpStatus ? "green" : "red";
+
+  document.getElementById("moistureStatus").innerText = data.moistureSensor ? "OK" : "Fault";
+  document.getElementById("moistureStatus").className = data.moistureSensor ? "green" : "red";
+
+  document.getElementById("tempStatus").innerText = data.tempSensor ? "OK" : "Fault";
+  document.getElementById("tempStatus").className = data.tempSensor ? "green" : "red";
+
+  document.getElementById("phStatus").innerText = data.phSensor ? "OK" : "Fault";
+  document.getElementById("phStatus").className = data.phSensor ? "green" : "red";
+
+  document.getElementById("battery").innerText = data.battery + "%";
+
+  // Generate Alerts
+  let alerts = [];
+  if(!data.pumpStatus) alerts.push("Pump Offline!");
+  if(!data.moistureSensor) alerts.push("Moisture Sensor Fault!");
+  if(!data.tempSensor) alerts.push("Temperature Sensor Fault!");
+  if(!data.phSensor) alerts.push("pH Sensor Fault!");
+  if(data.battery < 20) alerts.push("Battery Low!");
+  if(data.soilMoisture && data.soilMoisture < 30) alerts.push("Soil Moisture Low!");
+
+  const alertText = alerts.length > 0 ? alerts.join(" | ") : "All systems normal";
+  document.getElementById("lastAlert").innerText = alertText;
+  document.getElementById("alerts").innerText = alertText;
+
+  // Optional: update Firestore lastAlert field
+  updateDoc(deviceDoc, { lastAlert: alertText }).catch(err=>console.log(err));
+});
+
+// Remote Actions
+async function sendAction(action) {
+  const result = document.getElementById("actionResult");
+  result.innerText = `Action: ${action} sent`;
+
+  if(action === "togglePump") {
+    const docSnap = await getDoc(deviceDoc);
+    const current = docSnap.exists() ? docSnap.data().pumpStatus : true;
+    await updateDoc(deviceDoc, { pumpStatus: !current, lastAction: "Pump Toggled" });
+    return;
+  }
+  await updateDoc(deviceDoc, { lastAction: action });
+}
+
+// Optional: Simulate live sensor changes (for demo without devices)
+setInterval(async () => {
+  const randomBattery = Math.floor(Math.random()*50 + 10); // 10-60%
+  const pumpOnline = Math.random() > 0.2;
+  const moistureOK = Math.random() > 0.3;
+  const tempOK = Math.random() > 0.05;
+  const phOK = Math.random() > 0.05;
+  const soilMoisture = Math.floor(Math.random()*60);
+
+  await updateDoc(deviceDoc, {
+    battery: randomBattery,
+    pumpStatus: pumpOnline,
+    moistureSensor: moistureOK,
+    tempSensor: tempOK,
+    phSensor: phOK,
+    soilMoisture: soilMoisture
+  });
+}, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Leaf Disease Detection</title>
+
+  <!-- TensorFlow.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+
+  <!-- Teachable Machine -->
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eaf5ea;
+      text-align: center;
+      padding-top: 30px;
+    }
+    img {
+      border: 3px solid green;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    #result {
+      margin-top: 15px;
+      font-size: 16px;
+    }
+    .low { color: green; }
+    .medium { color: orange; }
+    .high { color: red; }
+  </style>
+</head>
+
+<body>
+
+  <h2>🌿 Leaf Disease Detection</h2>
+
+  <input type="file" id="imageUpload" accept="image/*"><br><br>
+
+  <img id="preview" width="250"><br><br>
+
+  <p id="status">Loading model...</p>
+  <div id="result"></div>
+
+  <script>
+    let model;
+
+    // 🌱 Fertilizer recommendation (ONLY for diseased leaves)
+    function getRecommendation(disease) {
+      if (disease === "bacterial_spot") {
+        return {
+          fertilizer: "Copper oxychloride spray",
+          time: "Apply once every 7 days for 21 days"
+        };
+      }
+
+      if (disease === "leaf_rust") {
+        return {
+          fertilizer: "Mancozeb 0.25% spray",
+          time: "Apply once every 10 days for 30 days"
+        };
+      }
+
+      if (disease === "powdery_mildew") {
+        return {
+          fertilizer: "Sulfur-based fungicide",
+          time: "Apply once every 7 days for 14 days"
+        };
+      }
+
+      return null; // healthy case
+    }
+
+    // 🚨 Severity based on confidence
+    function getSeverity(confidence) {
+      if (confidence < 50) {
+        return { level: "Low", class: "low" };
+      } else if (confidence < 75) {
+        return { level: "Medium", class: "medium" };
+      } else {
+        return { level: "High", class: "high" };
+      }
+    }
+
+    // 🔹 Load model
+    async function loadModel() {
+      const modelURL = "static/models/plant_model/model.json";
+      const metadataURL = "static/models/plant_model/metadata.json";
+
+      model = await tmImage.load(modelURL, metadataURL);
+
+      document.getElementById("status").innerText =
+        "Model loaded. Upload a leaf image.";
+    }
+
+    loadModel();
+
+    // 🔹 Prediction
+    document.getElementById("imageUpload").addEventListener("change", (event) => {
+      const img = document.getElementById("preview");
+      img.src = URL.createObjectURL(event.target.files[0]);
+
+      img.onload = async () => {
+        const predictions = await model.predict(img);
+        predictions.sort((a, b) => b.probability - a.probability);
+
+        const disease = predictions[0].className;
+        const confidence = predictions[0].probability * 100;
+        const severity = getSeverity(confidence);
+        const advice = getRecommendation(disease);
+
+        let output = `
+          <b>Disease:</b> ${disease}<br>
+          <b>Confidence:</b> ${confidence.toFixed(2)}%<br>
+          <b>Severity:</b> 
+          <span class="${severity.class}">
+            ${severity.level}
+          </span><br><br>
+        `;
+
+        if (disease === "healthy") {
+          output += `<b>Status:</b> Plant is healthy. No fertilizer required.`;
+        } else {
+          output += `
+            <b>Recommended Treatment:</b> ${advice.fertilizer}<br>
+            <b>Usage Duration:</b> ${advice.time}
+          `;
+        }
+
+        document.getElementById("result").innerHTML = output;
+      };
+    });
+  </script>
+
+</body>
+</html>

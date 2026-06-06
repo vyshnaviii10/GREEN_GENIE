@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Manage Crops — CMS</title>
+  <style>
+    :root{
+      --accent:#2E7D32;
+      --bg-img: url('https://i.pinimg.com/originals/1c/7e/fd/1c7efd9bca0de498d988828de037cd59.jpg');
+      --card-bg: rgba(255,255,255,0.95);
+      --muted:#666;
+      --danger:#e53935;
+      --danger-dark:#b71c1c;
+      --radius:10px;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body{
+      background-image:var(--bg-img);
+      background-size:cover;
+      background-position:center;
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .cms-container{
+      width:100%;
+      max-width:420px;
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      box-shadow:0 8px 24px rgba(0,0,0,0.25);
+      padding:24px;
+    }
+
+    .field{display:flex;gap:8px;}
+    .field input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc;}
+    .field button{
+      background:var(--accent);color:white;border:none;padding:10px 12px;
+      border-radius:8px;cursor:pointer;font-weight:600;
+    }
+
+    ul{list-style:none;padding:0;margin:15px 0;max-height:260px;overflow:auto;}
+    li{
+      display:flex;justify-content:space-between;align-items:center;
+      background:#f4f4f4;padding:10px;border-radius:8px;margin-bottom:8px;
+    }
+
+    .delete-btn{
+      width:32px;height:32px;background:var(--danger);
+      border:none;border-radius:8px;cursor:pointer;
+      display:flex;justify-content:center;align-items:center;
+    }
+    .delete-btn img{width:18px;height:18px;filter:invert(1);}
+    .empty{text-align:center;color:#777;padding:20px;}
+  </style>
+</head>
+
+<body>
+
+<div class="cms-container">
+  <h2>Manage Crops</h2>
+
+  <div class="field">
+    <input id="cropName" type="text" placeholder="Enter crop name">
+    <button id="addBtn">Add</button>
+  </div>
+
+  <h3>Existing Crops</h3>
+  <ul id="cropList"></ul>
+</div>
+
+
+<script type="module">
+
+  /* FIREBASE SDK IMPORTS */
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+  import { 
+      getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot 
+  } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+  /* YOUR FIREBASE CONFIG */
+  const firebaseConfig = {
+    apiKey: "AIzaSyDhQiY1rixi0MxlBvAD2V6bmW_xyprlhqg",
+    authDomain: "greengeini.firebaseapp.com",
+    projectId: "greengeini",
+    storageBucket: "greengeini.firebasestorage.app",
+    messagingSenderId: "887743213382",
+    appId: "1:887743213382:web:27f04279e42b368197bf47",
+    measurementId: "G-55DEKEYWF5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const cropsRef = collection(db, "crops");
+
+  const cropNameInput = document.getElementById("cropName");
+  const addBtn = document.getElementById("addBtn");
+  const cropList = document.getElementById("cropList");
+
+  /* ADD CROP */
+  addBtn.onclick = async () => {
+    const name = cropNameInput.value.trim();
+    if (!name) return;
+
+    await addDoc(cropsRef, { name });
+    cropNameInput.value = "";
+  };
+
+  /* REALTIME LISTENER */
+  onSnapshot(cropsRef, (snapshot) => {
+    cropList.innerHTML = "";
+
+    if (snapshot.empty) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "No crops added yet";
+      cropList.appendChild(li);
+      return;
+    }
+
+    snapshot.forEach((docSnap) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<div>${docSnap.data().name}</div>`;
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "delete-btn";
+      const img = document.createElement("img");
+      img.src = "https://cdn-icons-png.flaticon.com/512/1214/1214428.png";
+      delBtn.appendChild(img);
+
+      delBtn.onclick = async () => {
+        await deleteDoc(doc(db, "crops", docSnap.id));
+      };
+
+      li.appendChild(delBtn);
+      cropList.appendChild(li);
+    });
+  });
+
+</script>
+
+</body>
+</html>

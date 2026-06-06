@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Technician Dashboard</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: url('https://images.pexels.com/photos/5980/food-sunset-love-field.jpg?cs=srgb&dl=agriculture-field-grain-5980.jpg&fm=jpg') no-repeat center center/cover;
+      background-size: cover;
+      box-sizing: border-box;
+    }
+
+    .dashboard-title {
+      color: #000000;
+      font-size: 48px;
+      font-weight: 600;
+      margin-bottom: 40px;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    .dashboard-card {
+      position: relative;
+      color: white;
+      padding: 20px 20px;
+      border-radius: 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      text-align: center;
+      font-weight: 500;
+      font-family: 'Roboto', sans-serif;
+      font-size: 22px;
+      background: url('https://thumbs.dreamstime.com/b/large-field-tall-brown-reeds-grass-190942213.jpg') no-repeat center center/cover;
+      overflow: hidden;
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 15px;
+      z-index: 0;
+    }
+
+    .dashboard-card * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .dashboard-card i {
+      font-size: 70px;
+      margin-bottom: 20px;
+    }
+
+    .logout-btn {
+      margin-top: 40px;
+      width: 100%;
+      max-width: 400px;
+      padding: 15px;
+      background-color: #d32f2f;
+      border: none;
+      color: white;
+      font-size: 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .logout-btn:hover {
+      background-color: #b71c1c;
+    }
+
+    @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+  </style>
+</head>
+<body>
+  <h2 class="dashboard-title">Technician Dashboard</h2>
+
+  <div class="card-grid">
+    <!-- Removed Registered Farmers Card -->
+
+    <div class="dashboard-card" onclick="redirectTo('farmer-login-logs.html')">
+      <i class="fas fa-history"></i>
+      Farmer Login Logs
+    </div>
+    <div class="dashboard-card" onclick="redirectTo('manage-crops.html')">
+      <i class="fas fa-seedling"></i>
+      Manage Crops
+    </div>
+    <div class="dashboard-card" onclick="redirectTo('device-health.html')">
+      <i class="fas fa-heartbeat"></i>
+      Device Health
+    </div>
+    <div class="dashboard-card" onclick="redirectTo('remote-actions.html')">
+      <i class="fas fa-robot"></i>
+      Remote Actions
+    </div>
+    <div class="dashboard-card" onclick="redirectTo('alertss.html')">
+      <i class="fas fa-bell"></i>
+      Alerts
+    </div>
+    <div class="dashboard-card" onclick="redirectTo('manage-prices.html')">
+      <i class="fas fa-chart-line"></i>
+      Manage Market Prices
+    </div>
+  </div>
+
+  <button class="logout-btn" onclick="logout()">Logout</button>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhQiY1rixi0MxlBvAD2V6bmW_xyprlhqg",
+      authDomain: "greengeini.firebaseapp.com",
+      projectId: "greengeini",
+      storageBucket: "greengeini.firebasestorage.app",
+      messagingSenderId: "887743213382",
+      appId: "1:887743213382:web:27f04279e42b368197bf47",
+      measurementId: "G-55DEKEYWF5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, user => {
+      if (!user) window.location.href = "technician-login.html";
+    });
+
+    window.logout = () => {
+      signOut(auth)
+        .then(() => window.location.href = "technician-login.html")
+        .catch(err => alert("Logout failed: " + err.message));
+    };
+
+    window.redirectTo = function(page) {
+      window.location.href = page;
+    };
+  </script>
+</body>
+</html>

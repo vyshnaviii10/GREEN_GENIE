@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOS Setup — GreenGenie</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #e0f2f1;
+      margin: 0;
+      padding: 20px;
+      color: #064d1f;
+    }
+
+    h1 { text-align: center; }
+
+    .contact-form {
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #ffffffcc;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .contact-form input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .contact-form button {
+      padding: 12px 20px;
+      margin-top: 10px;
+      width: 100%;
+      background: #e53935;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .contact-form button:hover {
+      background: #c62828;
+    }
+
+    .contacts-list {
+      max-width: 500px;
+      margin: 20px auto;
+    }
+
+    .contacts-list ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .contacts-list li {
+      background: #c6f7ce;
+      margin: 6px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .contacts-list button {
+      background: #e53935;
+      border: none;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>SOS Contacts Setup</h1>
+
+<div class="contact-form">
+  <input type="text" id="contactName" placeholder="Contact Name" />
+  <input type="tel" id="contactNumber" placeholder="Contact Number" />
+  <button onclick="addContact()">Add Contact</button>
+</div>
+
+<div class="contacts-list">
+  <h3>Saved Contacts:</h3>
+  <ul id="contactsUl"></ul>
+</div>
+
+<script>
+// Load contacts array from localStorage
+let sosContacts = JSON.parse(localStorage.getItem("sosContacts") || "[]");
+const contactsUl = document.getElementById("contactsUl");
+
+// Function to render contacts list
+function renderContacts() {
+  contactsUl.innerHTML = "";
+  sosContacts.forEach((c, index) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${c.name}: ${c.number}</span>
+                    <button onclick="removeContact(${index})">Delete</button>`;
+    contactsUl.appendChild(li);
+  });
+}
+
+// Add new contact
+function addContact() {
+  const name = document.getElementById("contactName").value.trim();
+  const number = document.getElementById("contactNumber").value.trim();
+
+  if (!name || !number) {
+    alert("Please enter both name and number!");
+    return;
+  }
+
+  sosContacts.push({ name, number });
+  localStorage.setItem("sosContacts", JSON.stringify(sosContacts));
+  renderContacts();
+
+  // Clear inputs
+  document.getElementById("contactName").value = "";
+  document.getElementById("contactNumber").value = "";
+}
+
+// Remove contact
+function removeContact(index) {
+  sosContacts.splice(index, 1);
+  localStorage.setItem("sosContacts", JSON.stringify(sosContacts));
+  renderContacts();
+}
+
+// Initial render
+renderContacts();
+</script>
+
+</body>
+</html>

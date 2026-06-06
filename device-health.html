@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Device Health</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card-bg: rgba(255,255,255,0.06);
+    --text: #e6eef6;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --yellow: #f1c40f;
+    --radius: 12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    text-align:center;
+    padding: 40px;
+    min-height: 100vh;
+    overflow-x:hidden;
+  }
+
+  #particles-js{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+    background: var(--bg);
+  }
+
+  h1{
+    font-size:2.5rem;
+    margin-bottom:30px;
+    background: linear-gradient(135deg,#ff6b6b,#feca57);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .status-card{
+    background: var(--card-bg);
+    padding:20px 25px;
+    border-radius: var(--radius);
+    margin:12px auto;
+    width:300px;
+    font-size:1.2rem;
+    display:flex;
+    justify-content:space-between;
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .status-card:hover{
+    transform: translateY(-5px);
+    box-shadow:0 15px 30px rgba(0,0,0,0.4);
+  }
+
+  .green{color: var(--green); font-weight:600;}
+  .red{color: var(--red); font-weight:600;}
+  .yellow{color: var(--yellow); font-weight:600;}
+</style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<h1>Device Health</h1>
+
+<div class="status-card">Pump: <span id="pumpStatus" class="green">--</span></div>
+<div class="status-card">Moisture Sensor: <span id="moistureStatus" class="green">--</span></div>
+<div class="status-card">Temperature Sensor: <span id="tempStatus" class="green">--</span></div>
+<div class="status-card">pH Sensor: <span id="phStatus" class="green">--</span></div>
+<div class="status-card">Battery: <span id="battery">--%</span></div>
+<div class="status-card">Soil Moisture: <span id="soilMoisture">--%</span></div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+  particlesJS("particles-js", {
+    particles: {
+      number: { value: 80, density: { enable: true, value_area: 800 } },
+      color: { value: "#ffffff" },
+      shape: { type: "circle" },
+      opacity: { value: 0.55, random: true },
+      size: { value: 3, random: true },
+      line_linked: { enable: true, distance: 150, color: "#ffffff", opacity: 0.35, width: 1 },
+      move: { enable: true, speed: 2, out_mode: "out" }
+    },
+    interactivity: {
+      detect_on: "canvas",
+      events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" } },
+      modes: { grab: { distance: 140, line_linked: { opacity: 0.7 } }, push: { particles_nb: 4 } }
+    },
+    retina_detect: true
+  });
+</script>
+
+<script>
+  const simData = {
+    pumpStatus: true,
+    moistureSensor: true,
+    tempSensor: true,
+    phSensor: true,
+    battery: 73,
+    soilMoisture: 58
+  };
+
+  function renderData(data) {
+    const ps = document.getElementById("pumpStatus");
+    ps.innerText = data.pumpStatus ? "Online" : "Offline";
+    ps.className = data.pumpStatus ? "green" : "red";
+
+    const ms = document.getElementById("moistureStatus");
+    ms.innerText = data.moistureSensor ? "OK" : "Fault";
+    ms.className = data.moistureSensor ? "green" : "red";
+
+    const ts = document.getElementById("tempStatus");
+    ts.innerText = data.tempSensor ? "OK" : "Fault";
+    ts.className = data.tempSensor ? "green" : "red";
+
+    const ph = document.getElementById("phStatus");
+    ph.innerText = data.phSensor ? "OK" : "Fault";
+    ph.className = data.phSensor ? "green" : "red";
+
+    document.getElementById("battery").innerText = data.battery + "%";
+    document.getElementById("soilMoisture").innerText = data.soilMoisture + "%";
+  }
+
+  renderData(simData);
+
+  setInterval(() => {
+    simData.battery = Math.max(10, Math.min(100, simData.battery + (Math.random() > 0.5 ? 1 : -1)));
+    simData.soilMoisture = Math.max(20, Math.min(90, simData.soilMoisture + Math.round((Math.random() - 0.5) * 4)));
+    renderData(simData);
+  }, 2000);
+</script>
+
+</body>
+</html>

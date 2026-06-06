@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Soil Health Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --radius: 18px;
+      --padding: 18px;
+      --glass: rgba(255,255,255,0.92);
+      --green: #1f8a4c;
+      --text-grey:#68727c;
+      --shadow: 0 6px 22px rgba(0,0,0,0.15);
+    }
+    body{
+      margin:0;
+      font-family: Inter, sans-serif;
+      background:url("https://wallpaperaccess.com/full/1597889.jpg") center/cover no-repeat fixed;
+      color:#0f2b18;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.25);
+      z-index:0;
+    }
+    .container{
+      position:relative;
+      z-index:1;
+      max-width:1200px;
+      padding:30px;
+      margin:auto;
+    }
+    header{
+      display:flex;
+      gap:15px;
+      color:white;
+      align-items:center;
+      margin-bottom:20px;
+    }
+    header .logo{
+      width:58px;
+      height:58px;
+      background:linear-gradient(135deg,#2bbc63,#0b7b45);
+      border-radius:12px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      box-shadow:var(--shadow);
+      font-weight:bold;
+      color:white;
+      font-size:20px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 420px;
+      gap:22px;
+    }
+    .left {
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+    .cards{
+      display:grid;
+      gap:15px;
+      grid-template-columns:repeat(3,1fr);
+    }
+    .card{
+      background:var(--glass);
+      padding:var(--padding);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      min-height:90px;
+    }
+    .label{ color:var(--text-grey); font-size:13px }
+    .value{ font-size:20px; font-weight:bold }
+    .statusText{
+      font-size:14px;
+      margin-top:4px;
+      font-weight:600;
+    }
+    .chart-box{
+      background:var(--glass);
+      padding:22px;
+      border-radius:20px;
+      box-shadow:var(--shadow);
+      height:320px;
+      display:flex;
+      flex-direction:column;
+    }
+    .chart-header{ margin-bottom:12px }
+    .chart-header div{ color:var(--text-grey); font-size:12px }
+    .right{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+    .video-card{
+      background:var(--glass);
+      height:200px;
+      border-radius:20px;
+      padding:6px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    iframe, img, video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      border-radius:12px;
+    }
+    footer{
+      text-align:center;
+      font-size:13px;
+      color:white;
+      margin-top:20px;
+    }
+    @media(max-width:980px){
+      .grid{ grid-template-columns:1fr; }
+      .cards{ grid-template-columns:repeat(2,1f​r); }
+    }
+    @media(max-width:600px){
+      .cards{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h2>Soil Health Dashboard</h2>
+      <small>Live Sensor Feed • Trends • Visual Monitoring</small>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="left">
+      <div class="cards">
+        <div class="card">
+          <div class="label">Moisture</div>
+          <div id="moisture" class="value">--%</div>
+          <div id="moistureStatus" class="statusText"></div> <!-- ADDED -->
+        </div>
+
+        <div class="card"><div class="label">pH</div><div id="ph" class="value">--</div></div>
+        <div class="card"><div class="label">Fertility</div><div id="fertility" class="value">--/100</div></div>
+        <div class="card"><div class="label">Nitrogen (N)</div><div id="n" class="value">-- mg/kg</div></div>
+        <div class="card"><div class="label">Phosphorus (P)</div><div id="p" class="value">-- mg/kg</div></div>
+        <div class="card"><div class="label">Potassium (K)</div><div id="k" class="value">-- mg/kg</div></div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <strong>Soil Moisture Trend</strong>
+          <div>Automatically updating every 5 seconds</div>
+        </div>
+        <canvas id="soilChart"></canvas>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="video-card">
+        <iframe src="https://www.youtube.com/embed/8ulpy_GFLDk" allowfullscreen></iframe>
+      </div>
+      <div class="video-card">
+        <iframe src="https://www.youtube.com/embed/jJkssgc4wqc" allowfullscreen></iframe>
+      </div>
+    </aside>
+  </main>
+
+  
+</div>
+
+<script>
+const ctx = document.getElementById("soilChart").getContext("2d");
+const gradient = ctx.createLinearGradient(0,0,0,300);
+gradient.addColorStop(0,"rgba(31,138,76,0.35)");
+gradient.addColorStop(1,"rgba(31,138,76,0)");
+
+const soilChart = new Chart(ctx,{
+  type:"line",
+  data:{ labels:[], datasets:[{
+    label:"Soil Moisture (%)",
+    data:[],
+    borderColor:"#1f8a4c",
+    backgroundColor:gradient,
+    borderWidth:3,
+    tension:0.4,
+    fill:true,
+    pointRadius:0,
+    pointHoverRadius:6
+  }]},
+  options:{
+    maintainAspectRatio:false,
+    scales:{
+      y:{ beginAtZero:true, max:100, grid:{ borderDash:[5,5] } },
+      x:{ grid:{ display:false } }
+    },
+    plugins:{ legend:{ display:false } }
+  }
+});
+
+function fakeSensor(){
+  return {
+    moisture:(40+Math.random()*20).toFixed(1),
+    ph:(6+Math.random()*2).toFixed(2),
+    n:Math.round(Math.random()*50),
+    p:Math.round(Math.random()*30),
+    k:Math.round(Math.random()*40),
+    fertility:Math.round(Math.random()*100)
+  }
+}
+
+function updateUI(){
+  const data = fakeSensor();
+  document.getElementById("moisture").textContent = data.moisture + "%";
+
+  // *** NEW STATUS LOGIC ***
+  const moistureValue = parseFloat(data.moisture);
+  const statusEl = document.getElementById("moistureStatus");
+
+  if(moistureValue < 30){
+    statusEl.textContent = "Dry 🌾";
+    statusEl.style.color = "crimson";
+  } else if(moistureValue <= 65){
+    statusEl.textContent = "Moist 🌿";
+    statusEl.style.color = "#c49700";
+  } else {
+    statusEl.textContent = "Wet 💧";
+    statusEl.style.color = "#1f8a4c";
+  }
+
+  document.getElementById("ph").textContent = data.ph;
+  document.getElementById("n").textContent = data.n + " mg/kg";
+  document.getElementById("p").textContent = data.p + " mg/kg";
+  document.getElementById("k").textContent = data.k + " mg/kg";
+  document.getElementById("fertility").textContent = data.fertility + "/100";
+
+  soilChart.data.labels.push(new Date().toLocaleTimeString());
+  soilChart.data.datasets[0].data.push(data.moisture);
+
+  if(soilChart.data.labels.length > 20){
+    soilChart.data.labels.shift();
+    soilChart.data.datasets[0].data.shift();
+  }
+  soilChart.update();
+}
+
+setInterval(updateUI,5000);
+updateUI();
+</script>
+
+</body>
+</html>
+

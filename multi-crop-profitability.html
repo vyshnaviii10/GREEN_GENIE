@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Crop Market Prices</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: url('https://i.pinimg.com/originals/80/e3/10/80e310405f502ae9cf98275fd42442c4.jpg') 
+                no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    min-height: 100vh;
+    padding: 30px;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #feca57;
+    text-shadow: 2px 2px 8px black;
+  }
+
+  #searchCrop {
+    display:block;
+    margin:auto;
+    margin-bottom:20px;
+    padding:8px 12px;
+    border-radius:8px;
+    border:none;
+    width:300px;
+    max-width:90%;
+  }
+
+  table {
+    width: 100%;
+    max-width: 750px;
+    margin: auto;
+    border-collapse: collapse;
+    backdrop-filter: blur(6px);
+    display:block;
+    overflow-x:auto;
+  }
+
+  th, td {
+    padding: 12px 15px;
+    text-align: left;
+    color: #fff;
+  }
+
+  th {
+    background: rgba(0, 0, 0, 0.6);
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  td {
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .price {
+    font-weight: bold;
+    color: #00ffcc;
+  }
+
+  .price.up { color: #00ff00; }
+  .price.down { color: #ff4d4d; }
+
+  #loading {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 18px;
+    color: #ffdd59;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Today’s Market Prices</h1>
+<input type="text" id="searchCrop" placeholder="Search crop...">
+<div id="loading">Loading prices...</div>
+
+<table id="marketTable" style="display:none;">
+  <thead>
+    <tr>
+      <th data-sort="name">Crop &#x21D5;</th>
+      <th data-sort="price">Price per kg &#x21D5;</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<!-- Firebase Script -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDhQiY1rixi0MxlBvAD2V6bmW_xyprlhqg",
+  authDomain: "greengeini.firebaseapp.com",
+  projectId: "greengeini",
+  storageBucket: "greengeini.firebasestorage.app",
+  messagingSenderId: "887743213382",
+  appId: "1:887743213382:web:27f04279e42b368197bf47"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const marketCollection = collection(db, "cropPrices");
+
+const tbody = document.querySelector("#marketTable tbody");
+const loading = document.getElementById("loading");
+const table = document.getElementById("marketTable");
+const searchInput = document.getElementById("searchCrop");
+
+let currentData = [];
+
+// Live read-only listener
+onSnapshot(marketCollection, (snapshot) => {
+  currentData = [];
+  tbody.innerHTML = "";
+
+  if(snapshot.empty) {
+    loading.textContent = "No market data available.";
+    return;
+  }
+
+  loading.style.display = "none";
+  table.style.display = "table";
+
+  snapshot.forEach((docSnap) => {
+    const data = docSnap.data();
+    currentData.push(data);
+  });
+
+  renderTable(currentData);
+});
+
+// Render function with highlighting
+function renderTable(data) {
+  tbody.innerHTML = "";
+  data.forEach(d => {
+    const row = document.createElement("tr");
+
+    // price highlighting (up/down)
+    let priceClass = "price";
+    if (d.change) { // if you store % change in Firebase
+      priceClass += d.change > 0 ? " up" : (d.change < 0 ? " down" : "");
+    }
+
+    row.innerHTML = `
+      <td>${d.name}</td>
+      <td class="${priceClass}">₹ ${d.price}${d.change ? ` (${d.change>0?'↑':'↓'}${Math.abs(d.change)}%)` : ''}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// Search filter
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.toLowerCase();
+  const filtered = currentData.filter(d => d.name.toLowerCase().includes(query));
+  renderTable(filtered);
+});
+
+// Sorting
+document.querySelectorAll("th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.sort;
+    const ascending = !th.dataset.asc || th.dataset.asc === "false";
+    currentData.sort((a,b) => ascending ? (a[key]-b[key] || a[key].localeCompare(b[key])) : (b[key]-a[key] || b[key].localeCompare(a[key])));
+    th.dataset.asc = ascending;
+    renderTable(currentData);
+  });
+});
+</script>
+
+</body>
+</html>

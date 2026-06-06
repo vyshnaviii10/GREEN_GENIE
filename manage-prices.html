@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manage Market Prices</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: url('https://i.pinimg.com/originals/80/e3/10/80e310405f502ae9cf98275fd42442c4.jpg') 
+                no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    min-height: 100vh;
+    padding: 30px;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #feca57;
+    text-shadow: 2px 2px 8px black;
+  }
+
+  table {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto 30px;
+    border-collapse: collapse;
+    backdrop-filter: blur(6px);
+  }
+
+  th, td {
+    padding: 12px 15px;
+    text-align: left;
+    color: #fff;
+  }
+
+  th {
+    background: rgba(0, 0, 0, 0.6);
+    font-weight: bold;
+  }
+
+  td {
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  /* Disabled input appearance */
+  .display-input {
+    background: transparent;
+    color: #fff;
+    border: none;
+    width: 100px;
+    font-size: 16px;
+    font-weight: bold;
+    pointer-events: none;
+    text-align: right;
+  }
+
+  /* Editable input */
+  .edit-input {
+    background: #fff;
+    color: #000;
+    border-radius: 6px;
+    padding: 5px;
+    width: 100px;
+    text-align: right;
+  }
+
+  /* Add form */
+  .add-form {
+    max-width: 800px;
+    margin: 0 auto 30px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .add-form input {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+  }
+
+  .add-form button {
+    background: #00d2ff;
+    color: black;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .add-form button:hover {
+    transform: scale(1.05);
+  }
+
+  #message {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 20px;
+    color: #54ff54;
+    font-size: 18px;
+    text-shadow: 1px 1px 5px black;
+  }
+
+  /* Action buttons */
+  .editBtn {
+    background: #00ffcc;
+    color: black;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-right: 8px;
+  }
+
+  .deleteBtn {
+    background: #ff4444;
+    color: white;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Manage Market Prices</h1>
+
+<!-- Add Crop Form -->
+<div class="add-form">
+  <input type="text" id="newCropName" placeholder="Crop Name">
+  <input type="number" id="newCropPrice" placeholder="Price" min="0" step="1">
+  <button id="addCropBtn">Add Crop</button>
+</div>
+
+<!-- Table -->
+<table id="marketTable">
+  <thead>
+    <tr>
+      <th>Crop Name</th>
+      <th>Price (per kg)</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div id="message"></div>
+
+<!-- Firebase Script -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+import { 
+  getFirestore, collection, doc, 
+  onSnapshot, updateDoc, addDoc, deleteDoc 
+} from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+
+ /* YOUR FIREBASE CONFIG */
+  const firebaseConfig = {
+    apiKey: "AIzaSyDhQiY1rixi0MxlBvAD2V6bmW_xyprlhqg",
+    authDomain: "greengeini.firebaseapp.com",
+    projectId: "greengeini",
+    storageBucket: "greengeini.firebasestorage.app",
+    messagingSenderId: "887743213382",
+    appId: "1:887743213382:web:27f04279e42b368197bf47",
+    measurementId: "G-55DEKEYWF5"
+  };
+
+
+// Init
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const marketCollection = collection(db, "cropPrices");
+
+const tbody = document.querySelector("#marketTable tbody");
+const messageDiv = document.getElementById("message");
+
+
+// Live Data Listener
+onSnapshot(marketCollection, (snapshot) => {
+  tbody.innerHTML = "";
+  
+  snapshot.forEach((docSnap) => {
+    const data = docSnap.data();
+    const id = docSnap.id;
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${data.name}</td>
+      <td>
+        <input type="number" value="${data.price}" 
+               class="display-input" disabled>
+      </td>
+      <td>
+        <button class="editBtn">EDIT</button>
+        <button class="deleteBtn">DELETE</button>
+      </td>
+    `;
+
+    const priceInput = row.querySelector("input");
+    const editBtn = row.querySelector(".editBtn");
+    const deleteBtn = row.querySelector(".deleteBtn");
+
+   editBtn.addEventListener("click", async () => {
+  if(editBtn.innerText === "EDIT") {
+    priceInput.disabled = false;
+    priceInput.classList.remove("display-input");
+    priceInput.classList.add("edit-input");
+
+    editBtn.innerText = "SAVE";
+    editBtn.style.background = "#ffd32a";
+  } else {
+    const updatedPrice = parseFloat(priceInput.value);
+
+    await updateDoc(doc(db, "cropPrices", id), { price: updatedPrice });
+
+    priceInput.disabled = true;
+    priceInput.classList.remove("edit-input");
+    priceInput.classList.add("display-input");
+
+    editBtn.innerText = "EDIT";
+    editBtn.style.background = "#00ffcc";
+    showMessage(`${data.name} updated`);
+  }
+});
+
+deleteBtn.addEventListener("click", async () => {
+  if(confirm(`Delete ${data.name}?`)) {
+    await deleteDoc(doc(db, "cropPrices", id));
+    showMessage(`${data.name} deleted`);
+  }
+});
+
+
+    tbody.appendChild(row);
+  });
+});
+
+// Add Crop
+document.getElementById("addCropBtn").addEventListener("click", async () => {
+  const name = document.getElementById("newCropName").value.trim();
+  const price = parseFloat(document.getElementById("newCropPrice").value);
+
+  if(!name || isNaN(price)) {
+    alert("Enter valid name & price");
+    return;
+  }
+
+  await addDoc(marketCollection, { name, price });
+
+  document.getElementById("newCropName").value = "";
+  document.getElementById("newCropPrice").value = "";
+  showMessage(`${name} added`);
+});
+
+// Message
+function showMessage(msg){
+  messageDiv.innerText = msg;
+  setTimeout(() => messageDiv.innerText = "", 3000);
+}
+</script>
+
+</body>
+</html>

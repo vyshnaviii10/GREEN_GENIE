@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biodegradable Farming | GreenGenie</title>
+
+<style>
+    :root {
+        --green1: #1b5e20;
+        --green2: #43a047;
+        --bg: #f3f6f4;
+        --white: #ffffff;
+        --radius: 18px;
+        --shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: var(--bg);
+    }
+
+    header {
+        background: var(--green1);
+        padding: 22px;
+        text-align: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: 600;
+        border-bottom-left-radius: 30px;
+        border-bottom-right-radius: 30px;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: auto;
+        padding: 25px;
+    }
+
+    /* CARD-BASED DESIGN */
+    .card {
+        background: var(--white);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+        transition: 0.25s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 22px;
+    }
+
+    .icon {
+        font-size: 45px;
+    }
+
+    h2 {
+        margin: 0 0 10px;
+        color: var(--green1);
+        font-size: 1.3rem;
+    }
+
+    ul {
+        margin: 0;
+        padding-left: 18px;
+        line-height: 1.6;
+    }
+
+    /* MEDIA CARD */
+    .media-card {
+        padding: 20px;
+        background: var(--white);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+    }
+
+    .media-title {
+        text-align: center;
+        color: var(--green1);
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+
+    .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+    }
+
+    .media-grid img,
+    .media-grid video {
+        width: 100%;
+        border-radius: 14px;
+        border: 2px solid #c7eac9;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+    .media-grid img:hover,
+    .media-grid video:hover {
+        transform: scale(1.05);
+        border-color: var(--green2);
+    }
+
+    .footer {
+        text-align: center;
+        padding: 18px;
+        margin-top: 30px;
+        color: #444;
+        font-size: 0.95rem;
+    }
+</style>
+</head>
+<body>
+
+<header>🌿 Biodegradable Farming Guide</header>
+
+<div class="container">
+
+    <div class="grid">
+        <div class="card">
+            <div class="icon">🧪</div>
+            <div>
+                <h2>Natural Fertilizers</h2>
+                <ul>
+                    <li>Vermicompost (Earthworm fertilizer)</li>
+                    <li>Farmyard manure / Cow dung compost</li>
+                    <li>Bone meal, neem cake & fish fertilizer</li>
+                    <li>Bio-fertilizers (Rhizobium, Azotobacter)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="icon">🐛</div>
+            <div>
+                <h2>Biodegradable Pest Control</h2>
+                <ul>
+                    <li>Neem oil spray</li>
+                    <li>Garlic-ginger-chilli natural pesticide</li>
+                    <li>Soap + water organic insect spray</li>
+                    <li>Trichoderma & Beauveria (fungus control)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="icon">🍂</div>
+            <div>
+                <h2>Natural Mulching</h2>
+                <ul>
+                    <li>Straw, dried leaves & bagasse</li>
+                    <li>Coconut husk & groundnut shells</li>
+                    <li>Prevents weeds & stores moisture</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="icon">🚜</div>
+            <div>
+                <h2>Crop Rotation & Soil Restoration</h2>
+                <ul>
+                    <li>Season 1 → Wheat, Maize</li>
+                    <li>Season 2 → Beans, Peas</li>
+                    <li>Season 3 → Mustard, Clover</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="icon">📦</div>
+            <div>
+                <h2>Eco-Friendly Packaging</h2>
+                <ul>
+                    <li>Banana leaf packaging</li>
+                    <li>Jute & reusable cotton bags</li>
+                    <li>Bio-plastic from corn starch</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="icon">♻</div>
+            <div>
+                <h2>Benefits</h2>
+                <ul>
+                    <li>Improves soil microbes</li>
+                    <li>Zero chemical residue</li>
+                    <li>Low cost & eco-friendly</li>
+                    <li>Healthier crops</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="media-card" style="margin-top:30px;">
+        <div class="media-title">🎥 Sample Visuals</div>
+        <div class="media-grid">
+            <div class="card">
+                <iframe width="100%" height="200" src="https://www.youtube.com/embed/UlGdc1o3510" allowfullscreen></iframe>
+            </div>
+            <div class="card">
+                <iframe width="100%" height="200" src="https://www.youtube.com/embed/lofNYAtHYu4" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">🌱 GreenGenie — Sustainable Farming for the Future</div>
+
+    
+</body>
+</html>

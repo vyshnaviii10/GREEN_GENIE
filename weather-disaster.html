@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weather & AI Disaster Risk</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--muted:#94a3b8;--accent:#60a5fa}
+    body{
+      font-family:Arial;
+      padding:20px;
+      background:#071029;
+      color:#e6eef8;
+    }
+    .container{max-width:1100px;margin:0 auto}
+    .header{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    input{padding:8px;border-radius:6px;border:1px solid #233445;background:transparent;color:white}
+    button{padding:8px 12px;border-radius:6px;border:none;background:#60a5fa;color:#000;font-weight:bold;cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+    .card{background:#0b1220;padding:16px;border-radius:12px}
+    .alert{padding:10px;border-radius:8px;margin-top:12px}
+    .alert.warn{background:#fff7ed;color:#7a2b00}
+    .alert.danger{background:#fee2e2;color:#7f1d1d}
+    .risk-badge{padding:5px 10px;border-radius:20px;font-weight:bold}
+    .risk-low{background:#d1fae5;color:#064e3b}
+    .risk-med{background:#fff7ed;color:#92400e}
+    .risk-high{background:#fee2e2;color:#7f1d1d}
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <div class="header">
+    <h2>Weather + Alerts</h2>
+    <div>
+      <input id="cityInput" type="text" placeholder="Enter city">
+      <button id="btnSearch">Search</button>
+      <button id="btnGeo">Use Location</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3 id="place">—</h3>
+      <h1 id="currentTemp">--°C</h1>
+      <p id="currentDesc"></p>
+
+      <h3>Disaster Risk Score:
+        <span id="riskBadge" class="risk-badge risk-low">LOW</span>
+      </h3>
+      <h1 id="riskScore">—</h1>
+      <p id="riskBreakdown"></p>
+
+      <div id="alertsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const OWM_API_KEY = "376d1d8874af5ee20e0f7ecaa56ea09c"; // your key
+
+const cityInput = document.getElementById("cityInput");
+const btnSearch = document.getElementById("btnSearch");
+const btnGeo = document.getElementById("btnGeo");
+const placeEl = document.getElementById("place");
+const currentTemp = document.getElementById("currentTemp");
+const currentDesc = document.getElementById("currentDesc");
+const alertsContainer = document.getElementById("alertsContainer");
+const riskScoreEl = document.getElementById("riskScore");
+const riskBadge = document.getElementById("riskBadge");
+const riskBreakdown = document.getElementById("riskBreakdown");
+
+btnSearch.onclick = () => {
+    const city = cityInput.value;
+    if (!city) return alert("Enter a city name");
+    fetchWeatherByCity(city);
+};
+
+btnGeo.onclick = () => {
+    navigator.geolocation.getCurrentPosition(
+        pos => fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, "Your Location"),
+        () => alert("Location access denied")
+    );
+};
+
+// fetch by city
+async function fetchWeatherByCity(city){
+  try{
+    const urlGeo = `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${OWM_API_KEY}`;
+    const rGeo = await fetch(urlGeo);
+    const dataGeo = await rGeo.json();
+    if (!rGeo.ok || !dataGeo.length) {
+      alert("City not found or API error");
+      return;
+    }
+    fetchWeatherByCoords(dataGeo[0].lat, dataGeo[0].lon, dataGeo[0].name);
+  } catch(err){
+    alert("Fetch Error");
+    console.error(err);
+  }
+}
+
+// fetch by coordinates
+async function fetchWeatherByCoords(lat, lon, label){
+  placeEl.innerText = label;
+  try{
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${OWM_API_KEY}`;
+    const r = await fetch(url);
+    const data = await r.json();
+
+    if (!r.ok){
+      currentTemp.innerText = "--";
+      currentDesc.innerText = "API Error: " + data.message;
+      return;
+    }
+
+    render(data);
+  } catch(err){
+    currentDesc.innerText = "Fetch Error";
+    console.error(err);
+  }
+}
+
+// render
+function render(data){
+  const cur = data.main;
+  const weather = data.weather[0];
+  const wind = data.wind;
+
+  currentTemp.innerText = Math.round(cur.temp) + "°C";
+  currentDesc.innerText = weather.description;
+
+  // disaster risk simple AI
+  const tempF = Math.min(1, Math.max(0, (cur.temp - 25)/20));
+  const rainF = data.rain ? Math.min(1, data.rain["1h"]/50) : 0;
+  const windF = Math.min(1, wind.speed / 20);
+
+  const score = Math.round((tempF*0.45 + rainF*0.35 + windF*0.20)*100);
+  riskScoreEl.innerText = score;
+
+  if(score>=65){riskBadge.className="risk-badge risk-high"; riskBadge.innerText="HIGH";}
+  else if(score>=35){riskBadge.className="risk-badge risk-med"; riskBadge.innerText="MEDIUM";}
+  else {riskBadge.className="risk-badge risk-low"; riskBadge.innerText="LOW";}
+
+  riskBreakdown.innerText = `Temp:${(tempF*100).toFixed(0)}% Rain:${(rainF*100).toFixed(0)}% Wind:${(windF*100).toFixed(0)}%`;
+
+  // alerts
+  const alerts = [];
+  if(cur.temp>=40) alerts.push({text:"Heatwave likely", level:"danger"});
+  if(rainF>=0.4) alerts.push({text:"Heavy rainfall expected", level:"warn"});
+  if(windF>=0.75) alerts.push({text:"Strong winds — possible storms", level:"warn"});
+
+  alertsContainer.innerHTML = alerts.length ? alerts.map(a=>`<div class="alert ${a.level}">${a.text}</div>`).join('') : "<p>No Alerts</p>";
+}
+</script>
+</body>
+</html>

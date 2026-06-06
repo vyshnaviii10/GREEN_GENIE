@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenGenie</title>
+<script src="lang.js"></script>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  display:flex;
+  flex-direction: column;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background: url('https://ag.stateinnovation.org/wp-content/uploads/2022/05/shutterstock_1227626719-scaled.jpg') no-repeat center center fixed;
+  background-size: cover;
+  color: white;
+  text-align: center;
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+  text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+}
+
+.subtitle {
+  font-size: 1.3rem;
+  margin-bottom: 2rem;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+}
+
+.container {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  text-align: center;
+  width: 300px;
+}
+
+button, select {
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+  border: none;
+  background: #4CAF50;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+}
+
+select {
+  background: white;
+  border: 1px solid #4CAF50;
+  color: #333;
+  width: 100%;
+}
+</style>
+</head>
+
+<body>
+  <div class="title">GreenGenie</div>
+  <div class="subtitle">Nurturing Fields, Fueling Futures</div>
+
+  <div class="container">
+    <select id="langSelect">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="te">Telugu</option>
+    </select>
+    <br>
+    <button onclick="continueToDashboard()">Continue →</button>
+  </div>
+
+<script>
+// Now the dropdown exists — safe to access it
+const selector = document.getElementById("langSelect");
+
+// Set dropdown to saved language
+selector.value = lang;
+
+// Save new language when user selects
+selector.onchange = () => {
+  setLang(selector.value);
+};
+
+function continueToDashboard() {
+  window.location.href = "role.html";
+}
+</script>
+
+</body>
+</html>
